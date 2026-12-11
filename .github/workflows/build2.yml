@@ -1,14 +1,13 @@
-name: Build IPA v2
+name: Build QizaoMeasure IPA
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
-
-permissions:
-  contents: write
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-14
     timeout-minutes: 30
     steps:
       - name: Checkout
@@ -21,29 +20,23 @@ jobs:
       - name: Install xcodegen
         run: brew install xcodegen
 
-      - name: Generate project
+      - name: Generate Xcode project
         run: xcodegen generate
 
-      - name: Build unsigned
-        run: >
-          xcodebuild -project QizaoMeasure.xcodeproj -scheme QizaoMeasure
-          -configuration Release -sdk iphoneos -derivedDataPath build
-          CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
-          CODE_SIGN_IDENTITY="" CODE_SIGN_ENTITLEMENTS="" build
+      - name: Build unsigned app
+        run: |
+          xcodebuild -project QizaoMeasure.xcodeproj -scheme QizaoMeasure -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" CODE_SIGN_ENTITLEMENTS="" build
 
-      - name: Package
+      - name: Package IPA
         run: |
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/QizaoMeasure.app Payload/
           zip -r QizaoMeasure.ipa Payload
           ls -lh QizaoMeasure.ipa
 
-      - name: Commit ipa
-        run: |
-          mkdir -p ipa
-          cp QizaoMeasure.ipa ipa/QizaoMeasure.ipa
-          git config user.name "github-actions"
-          git config user.email "actions@github.com"
-          git add -f ipa/QizaoMeasure.ipa
-          git commit -m "ipa build" || echo nothing
-          git push
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: QizaoMeasure-ipa
+          path: QizaoMeasure.ipa
+          retention-days: 30
