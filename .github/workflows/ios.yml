@@ -1,0 +1,49 @@
+name: Build QizaoMeasure IPA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Unzip sources
+        run: |
+          unzip -o QizaoMeasure_src.zip -d .
+          ls -la
+          ls -la QizaoMeasure
+
+      - name: Install xcodegen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: |
+          xcodegen generate
+          ls -la
+
+      - name: Build unsigned app
+        run: >
+          xcodebuild -project QizaoMeasure.xcodeproj -scheme QizaoMeasure
+          -configuration Release -sdk iphoneos -derivedDataPath build
+          CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
+          CODE_SIGN_IDENTITY="" CODE_SIGN_ENTITLEMENTS="" build
+
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/QizaoMeasure.app Payload/
+          zip -r QizaoMeasure.ipa Payload
+          ls -lh QizaoMeasure.ipa
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: QizaoMeasure-ipa
+          path: QizaoMeasure.ipa
+          retention-days: 30
