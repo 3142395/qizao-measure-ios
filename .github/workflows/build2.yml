@@ -1,4 +1,4 @@
-name: Build IPA v3
+name: Build IPA v4
 
 on:
   push:
@@ -9,42 +9,87 @@ permissions:
   contents: write
 
 jobs:
-  build:
-    runs-on: macos-13
+  b14:
+    runs-on: macos-14
     timeout-minutes: 30
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Unzip sources
+      - uses: actions/checkout@v4
+      - name: Unzip
         run: unzip -o QizaoMeasure_src.zip -d .
-
-      - name: Install xcodegen
+      - name: XcodeGen
         run: brew install xcodegen
-
-      - name: Generate project
+      - name: Gen
         run: xcodegen generate
-
-      - name: Build unsigned
-        run: >
-          xcodebuild -project QizaoMeasure.xcodeproj -scheme QizaoMeasure
-          -configuration Release -sdk iphoneos -derivedDataPath build
-          CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
-          CODE_SIGN_IDENTITY="" CODE_SIGN_ENTITLEMENTS="" build
-
-      - name: Package
+      - name: Build
+        run: xcodebuild -project QizaoMeasure.xcodeproj -scheme QizaoMeasure -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" CODE_SIGN_ENTITLEMENTS="" build
+      - name: Pack
         run: |
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/QizaoMeasure.app Payload/
           zip -r QizaoMeasure.ipa Payload
-          ls -lh QizaoMeasure.ipa
-
-      - name: Commit ipa
+      - name: Save
         run: |
           mkdir -p ipa
           cp QizaoMeasure.ipa ipa/QizaoMeasure.ipa
-          git config user.name "github-actions"
-          git config user.email "actions@github.com"
+          git config user.name github-actions
+          git config user.email actions@github.com
           git add -f ipa/QizaoMeasure.ipa
-          git commit -m "ipa build" || echo nothing
-          git push
+          git commit -m ipa || true
+          git pull --rebase origin main || true
+          git push || true
+  b15:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip
+        run: unzip -o QizaoMeasure_src.zip -d .
+      - name: XcodeGen
+        run: brew install xcodegen
+      - name: Gen
+        run: xcodegen generate
+      - name: Build
+        run: xcodebuild -project QizaoMeasure.xcodeproj -scheme QizaoMeasure -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" CODE_SIGN_ENTITLEMENTS="" build
+      - name: Pack
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/QizaoMeasure.app Payload/
+          zip -r QizaoMeasure.ipa Payload
+      - name: Save
+        run: |
+          mkdir -p ipa
+          cp QizaoMeasure.ipa ipa/QizaoMeasure.ipa
+          git config user.name github-actions
+          git config user.email actions@github.com
+          git add -f ipa/QizaoMeasure.ipa
+          git commit -m ipa || true
+          git pull --rebase origin main || true
+          git push || true
+  b13:
+    runs-on: macos-13
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip
+        run: unzip -o QizaoMeasure_src.zip -d .
+      - name: XcodeGen
+        run: brew install xcodegen
+      - name: Gen
+        run: xcodegen generate
+      - name: Build
+        run: xcodebuild -project QizaoMeasure.xcodeproj -scheme QizaoMeasure -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" CODE_SIGN_ENTITLEMENTS="" build
+      - name: Pack
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/QizaoMeasure.app Payload/
+          zip -r QizaoMeasure.ipa Payload
+      - name: Save
+        run: |
+          mkdir -p ipa
+          cp QizaoMeasure.ipa ipa/QizaoMeasure.ipa
+          git config user.name github-actions
+          git config user.email actions@github.com
+          git add -f ipa/QizaoMeasure.ipa
+          git commit -m ipa || true
+          git pull --rebase origin main || true
+          git push || true
