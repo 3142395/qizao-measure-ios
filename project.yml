@@ -1,0 +1,46 @@
+name: QizaoMeasure
+options:
+  bundleIdPrefix: com.qizao
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+targets:
+  QizaoMeasure:
+    type: application
+    platform: iOS
+    sources:
+      - path: QizaoMeasure
+    info:
+      path: QizaoMeasure/Info.plist
+      properties:
+        CFBundleDisplayName: 栖造量尺
+        CFBundleShortVersionString: "1.1"
+        CFBundleVersion: "2"
+        UILaunchScreen:
+          UIColorName: ""
+        NSCameraUsageDescription: 对着墙面拍照，直接在照片上标尺寸
+        NSPhotoLibraryUsageDescription: 从相册选工地照片来标注尺寸
+        NSLocalNetworkUsageDescription: 把量好的数据同步到电脑上的栖造
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+          NSAllowsLocalNetworking: true
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIRequiresFullScreen: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.qizao.measure
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+        CODE_SIGN_IDENTITY: ""
+        SWIFT_VERSION: "5.0"
+        IPHONEOS_DEPLOYMENT_TARGET: "16.0"
